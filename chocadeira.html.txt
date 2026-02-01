@@ -1,0 +1,145 @@
+<!DOCTYPE html>
+<html lang="pt-BR">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Controle de Chocadeira</title>
+  <style>
+    body {
+      font-family: Arial, sans-serif;
+      background: #f4f6f8;
+      margin: 0;
+      padding: 20px;
+    }
+    h1 {
+      text-align: center;
+    }
+    .card {
+      background: #fff;
+      padding: 15px;
+      border-radius: 10px;
+      margin-bottom: 15px;
+      box-shadow: 0 2px 5px rgba(0,0,0,0.1);
+    }
+    label {
+      display: block;
+      margin-top: 10px;
+      font-weight: bold;
+    }
+    input, select, button {
+      width: 100%;
+      padding: 8px;
+      margin-top: 5px;
+      border-radius: 5px;
+      border: 1px solid #ccc;
+    }
+    button {
+      margin-top: 15px;
+      background: #2e7d32;
+      color: white;
+      font-size: 16px;
+      cursor: pointer;
+    }
+    button:hover {
+      background: #1b5e20;
+    }
+    .femea {
+      margin-top: 10px;
+      padding: 10px;
+      border: 1px solid #ddd;
+      border-radius: 8px;
+    }
+    .alerta {
+      color: #d32f2f;
+      font-weight: bold;
+    }
+  </style>
+</head>
+<body>
+
+<h1>🐣 Controle de Chocadeira</h1>
+<p style="text-align:center">Papa-capim e Coleira de Gola | Choca: 13 a 15 dias</p>
+
+<div class="card">
+  <label>Espécie</label>
+  <select id="especie">
+    <option>Papa-capim</option>
+    <option>Coleira de Gola</option>
+  </select>
+
+  <label>Identificação da Fêmea</label>
+  <input type="text" id="femea" placeholder="Ex: Fêmea 01" />
+
+  <label>Data de Início da Choca</label>
+  <input type="date" id="dataInicio" />
+
+  <button onclick="adicionarOvo()">Adicionar Ovo</button>
+</div>
+
+<div id="historico"></div>
+
+<script>
+  const ovos = [];
+
+  function adicionarOvo() {
+    const especie = document.getElementById('especie').value;
+    const femea = document.getElementById('femea').value;
+    const dataInicio = document.getElementById('dataInicio').value;
+
+    if (!femea || !dataInicio) {
+      alert('Preencha todos os campos');
+      return;
+    }
+
+    const inicio = new Date(dataInicio);
+    const min = new Date(inicio);
+    min.setDate(min.getDate() + 13);
+    const max = new Date(inicio);
+    max.setDate(max.getDate() + 15);
+
+    ovos.push({ especie, femea, inicio, min, max, alertado: false });
+    document.getElementById('femea').value = '';
+    document.getElementById('dataInicio').value = '';
+    renderizar();
+  }
+
+  function renderizar() {
+    const div = document.getElementById('historico');
+    div.innerHTML = '';
+
+    const hoje = new Date().toDateString();
+
+    const porFemea = {};
+    ovos.forEach(o => {
+      if (!porFemea[o.femea]) porFemea[o.femea] = [];
+      porFemea[o.femea].push(o);
+
+      if (o.min.toDateString() === hoje && !o.alertado) {
+        alert('🐣 Atenção! Ovo da fêmea ' + o.femea + ' pode nascer hoje!');
+        o.alertado = true;
+      }
+    });
+
+    for (const femea in porFemea) {
+      const card = document.createElement('div');
+      card.className = 'card';
+      card.innerHTML = `<h3>🐦 ${femea}</h3>`;
+
+      porFemea[femea].forEach(o => {
+        const divOvo = document.createElement('div');
+        divOvo.className = 'femea';
+        divOvo.innerHTML = `
+          <p><strong>Espécie:</strong> ${o.especie}</p>
+          <p><strong>Início:</strong> ${o.inicio.toLocaleDateString()}</p>
+          <p class="alerta">Eclosão: ${o.min.toLocaleDateString()} até ${o.max.toLocaleDateString()}</p>
+        `;
+        card.appendChild(divOvo);
+      });
+
+      div.appendChild(card);
+    }
+  }
+</script>
+
+</body>
+</html>
